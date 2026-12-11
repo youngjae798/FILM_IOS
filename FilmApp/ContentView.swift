@@ -156,9 +156,10 @@ private struct FilmCard: View {
                         .font(.caption2).lineLimit(1)
                 }
                 .foregroundStyle(.white)
+                .shadow(color: .black.opacity(0.8), radius: 2, x: 0, y: 1)
                 .padding(.horizontal, 4).padding(.vertical, 3)
                 .frame(maxWidth: .infinity)
-                .background(Color.black.opacity(0.5))
+                .background(Color.black.opacity(0.3))
             }
             .aspectRatio(3 / 2, contentMode: .fit)
             .clipShape(RoundedRectangle(cornerRadius: 6))
