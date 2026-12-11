@@ -38,7 +38,7 @@ iOS가 지원하지 않는 RAW는 열리지 않고 알림이 뜹니다(파일 �
 
 1. `FilmSim.xcodeproj`를 Xcode로 엽니다.
 2. 시뮬레이터: 위쪽에서 기기(예: iPhone 16 Pro)를 고르고 ▶ 실행.
-3. 실기기: Signing & Capabilities에서 Team을 내 Apple ID로 고르고 Bundle Identifier(`com.example.FilmSim`)를 본인 것으로 바꾼 뒤, 아이폰을 연결해 실행합니다(무료 계정은 7일마다 다시 설치).
+3. 실기기: Signing & Capabilities에서 Team을 내 Apple ID로 고르고 Bundle Identifier(기본값 `com.youngjaejung.FilmSim`, 충돌 시 고유한 값으로 변경)를 확인한 뒤, 아이폰을 연결해 실행합니다(무료 계정은 7일마다 다시 설치).
 
 실행(▶)은 공유 스킴(`FilmSim.xcscheme`)이 **Release**로 빌드하게 해 두었습니다. Lightroom 프로필 계산(주변 25화소 평활 + 3차원 표 보간)이 무거워서, 최적화 없는 Debug에서는 긴 변 1800 사진 한 장에 2분 가까이 걸려 "처리중"에서 멈춘 것처럼 보입니다(Mac 릴리스 측정 1.1초, Debug는 그 100배쯤). Release에서는 앱 시작도 8초 안팎입니다(Debug 20~30초, 그동안 흰 화면).
 브레이크포인트로 디버깅하려면 Product > Scheme > Edit Scheme > Run > Build Configuration을 Debug로 바꾸세요.
