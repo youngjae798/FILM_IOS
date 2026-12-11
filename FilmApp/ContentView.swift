@@ -12,8 +12,7 @@ struct ContentView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 PreviewView(model: model)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 300)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(Color.black)
                 Picker("종류", selection: $model.group) {
                     ForEach([FilmGroup.lightroom, .film], id: \.self) { Text($0.title).tag($0) }
@@ -26,7 +25,6 @@ struct ContentView: View {
             }
             .navigationTitle("FilmSim")
             .navigationBarTitleDisplayMode(.inline)
-            .searchable(text: $model.query, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "필름 이름 검색")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button { Task { await model.save() } } label: {
@@ -125,17 +123,17 @@ private struct BrandChips: View {
 
 private struct FilmGrid: View {
     @ObservedObject var model: AppModel
-    private let columns = [GridItem(.adaptive(minimum: 104), spacing: 8)]
 
     var body: some View {
-        ScrollView {
-            LazyVGrid(columns: columns, spacing: 10) {
-                FilmCard(model: model, entry: nil)
-                ForEach(model.visible) { e in FilmCard(model: model, entry: e) }
+        ScrollView(.horizontal, showsIndicators: false) {
+            LazyHStack(alignment: .top, spacing: 8) {
+                FilmCard(model: model, entry: nil).frame(width: 112)
+                ForEach(model.visible) { e in FilmCard(model: model, entry: e).frame(width: 112) }
             }
             .padding(.horizontal, 12)
-            .padding(.bottom, 16)
+            .padding(.bottom, 12)
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -148,19 +146,23 @@ private struct FilmCard: View {
     var body: some View {
         let on = model.selected == entry?.id
         Button { model.selected = entry?.id } label: {
-            VStack(spacing: 4) {
-                ZStack {
-                    Color(.secondarySystemBackground)
-                    if let thumb { Image(uiImage: thumb).resizable().scaledToFill() }
+            ZStack(alignment: .bottom) {
+                Color(.secondarySystemBackground)
+                if let thumb { Image(uiImage: thumb).resizable().scaledToFill() }
+                VStack(spacing: 1) {
+                    Text(entry?.name ?? "원본")
+                        .font(.caption).lineLimit(1)
+                    Text(entry.map { $0.kind.isEmpty ? $0.brandName : $0.brandName + " · " + $0.kind } ?? "보정 없음")
+                        .font(.caption2).lineLimit(1)
                 }
-                .aspectRatio(3 / 2, contentMode: .fit)
-                .clipShape(RoundedRectangle(cornerRadius: 6))
-                .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.accentColor, lineWidth: on ? 3 : 0))
-                Text(entry?.name ?? "원본")
-                    .font(.caption).lineLimit(1)
-                Text(entry.map { $0.kind.isEmpty ? $0.brandName : $0.brandName + " · " + $0.kind } ?? "보정 없음")
-                    .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                .foregroundStyle(.white)
+                .padding(.horizontal, 4).padding(.vertical, 3)
+                .frame(maxWidth: .infinity)
+                .background(Color.black.opacity(0.5))
             }
+            .aspectRatio(3 / 2, contentMode: .fit)
+            .clipShape(RoundedRectangle(cornerRadius: 6))
+            .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.accentColor, lineWidth: on ? 3 : 0))
         }
         .buttonStyle(.plain)
         .task(id: model.thumbToken) { thumb = await model.thumbnail(for: entry) }
