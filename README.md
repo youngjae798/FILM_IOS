@@ -38,7 +38,7 @@ iOS가 지원하지 않는 RAW는 열리지 않고 알림이 뜹니다(파일 �
 
 1. `FilmSim.xcodeproj`를 Xcode로 엽니다.
 2. 시뮬레이터: 위쪽에서 기기(예: iPhone 16 Pro)를 고르고 ▶ 실행.
-3. 실기기: Signing & Capabilities에서 Team을 내 Apple ID로 고르고 Bundle Identifier(기본값 `com.youngjaejung.FilmSim`, 충돌 시 고유한 값으로 변경)를 확인한 뒤, 아이폰을 연결해 실행합니다(무료 계정은 7일마다 다시 설치).
+3. 실기기: 아래 "실기기 설치" 순서를 따릅니다.
 
 실행(▶)은 공유 스킴(`FilmSim.xcscheme`)이 **Release**로 빌드하게 해 두었습니다. Lightroom 프로필 계산(주변 25화소 평활 + 3차원 표 보간)이 무거워서, 최적화 없는 Debug에서는 긴 변 1800 사진 한 장에 2분 가까이 걸려 "처리중"에서 멈춘 것처럼 보입니다(Mac 릴리스 측정 1.1초, Debug는 그 100배쯤). Release에서는 앱 시작도 8초 안팎입니다(Debug 20~30초, 그동안 흰 화면).
 브레이크포인트로 디버깅하려면 Product > Scheme > Edit Scheme > Run > Build Configuration을 Debug로 바꾸세요.
@@ -46,6 +46,28 @@ iOS가 지원하지 않는 RAW는 열리지 않고 알림이 뜹니다(파일 �
 화면: 위쪽 미리보기(손가락으로 누르고 있으면 원본), 그 아래 `Lightroom | 필름` 전환(앱을 열면 Lightroom이 먼저 선택됨), 브랜드 칩, 필름 썸네일 목록. 사진은 오른쪽 위 `+` 버튼, 이름 검색은 위로 당기면 나옵니다.
 `+` > `사진 보관함에서`는 메뉴 밖의 `.photosPicker`로 띄웁니다. `PhotosPicker`를 `Menu` 안에 넣으면 메뉴가 닫히며 선택 결과를 받지 못해 사진이 안 열렸기 때문입니다.
 썸네일은 사진을 열기 전후 모두 색 차트로 그립니다(사진은 위쪽 미리보기에만 적용). 미리보기는 긴 변 1800으로 줄여서 그립니다.
+
+## 실기기 설치
+
+1. 아이폰: 설정 > 개인정보 보호 및 보안 > **개발자 모드**를 켭니다(재시동 필요).
+2. Mac: Xcode > Settings > Accounts에 Apple ID를 추가합니다.
+3. `FilmSim.xcodeproj`를 열고 TARGETS > FilmSim > Signing & Capabilities에서 `Automatically manage signing`을 켜고 Team을 고릅니다. 선택하면 `project.pbxproj`에 `DEVELOPMENT_TEAM`이 저장됩니다(이 저장소의 값은 `5GD5T34S86`, 다른 계정이면 본인 Team으로 바꾸세요).
+4. Bundle Identifier는 기본값 `com.youngjaejung.FilmSim`입니다. 서명 단계에서 이미 쓰는 ID라는 오류가 나면 고유한 값으로 바꿉니다.
+5. 아이폰을 USB로 연결하고 "이 컴퓨터를 신뢰"를 누른 뒤, 위쪽 기기 선택에서 아이폰을 고르고 ▶ 실행합니다.
+6. 처음 실행하면 "신뢰할 수 없는 개발자"가 뜹니다. 설정 > 일반 > VPN 및 기기 관리 > 내 Apple ID > **신뢰** 후 다시 엽니다.
+
+터미널로 설치하려면(기기 이름은 `xcrun devicectl list devices`로 확인):
+
+```
+xcodebuild -project FilmSim.xcodeproj -scheme FilmSim -configuration Release \
+  -destination 'generic/platform=iOS' -derivedDataPath build -allowProvisioningUpdates build
+xcrun devicectl device install app --device <기기 ID> build/Build/Products/Release-iphoneos/FilmSim.app
+xcrun devicectl device process launch --device <기기 ID> com.youngjaejung.FilmSim
+```
+
+- 터미널에서 `-configuration Debug`로 빌드하면 스킴의 Release 설정이 무시되어 Lightroom 적용이 매우 느립니다. 설치용은 Release로 빌드합니다.
+- 개발자 모드가 꺼져 있으면 Xcode가 `Device is busy`로 계속 기다립니다(`xcrun devicectl device info details`의 `developerModeStatus`가 `enabled`여야 함).
+- 무료 계정으로 설치한 앱은 7일 뒤 만료됩니다. 다시 설치하면 됩니다.
 
 ## 확인 방법 (Mac)
 
@@ -72,7 +94,8 @@ swift test
 - 사진 열기와 필름(카메라 앱 필름) 적용: 사진 보관함에서 사진을 열고 필름이 입혀지는 것을 확인했습니다(사용자 확인, 2026-12-11).
 - Lightroom 적용: Debug 빌드에서는 너무 느려 "처리중"으로 보였고, Release로 바꾼 뒤 정상 적용되는 것을 확인했습니다. 프로필을 고르면 1~2초 안에 적용됩니다(사용자 확인, 2026-12-11).
 - 저장: 사진 보관함에 저장되는 것을 확인했습니다(사용자 확인, 2026-12-11).
-- 아직 확인 전: RAW 열기, 실기기 설치.
+- 실기기 설치: iPhone 14 Pro에 Release 빌드를 설치해 실행했습니다(2026-12-11).
+- 아직 확인 전: RAW 열기.
 - 이 코드는 Windows에서 작성했습니다. 실행 중 문제가 나오면 알려 주세요.
 
 ## 필요한 것
