@@ -5,7 +5,6 @@ import FilmCore
 struct ContentView: View {
     @StateObject private var model = AppModel()
     @State private var pickerItem: PhotosPickerItem?
-    @State private var importing = false
     @State private var showPhotoPicker = false
 
     var body: some View {
@@ -33,16 +32,10 @@ struct ContentView: View {
                     .disabled(!model.canSave)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        Button { showPhotoPicker = true } label: { Label("사진 보관함에서", systemImage: "photo") }
-                        Button { importing = true } label: { Label("파일에서 (RAW 포함)", systemImage: "folder") }
-                    } label: { Label("사진 열기", systemImage: "plus") }
+                    Button { showPhotoPicker = true } label: { Label("사진 열기", systemImage: "plus") }
                 }
             }
             .photosPicker(isPresented: $showPhotoPicker, selection: $pickerItem, matching: .images)
-            .fileImporter(isPresented: $importing, allowedContentTypes: [.image]) { result in
-                if case .success(let url) = result { Task { await model.open(file: url) } }
-            }
             .onChange(of: pickerItem) { item in
                 Task { await model.open(item) }
             }

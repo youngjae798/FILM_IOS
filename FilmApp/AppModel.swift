@@ -76,18 +76,6 @@ final class AppModel: ObservableObject {
         await open(data: data)
     }
 
-    /// A file chosen in the Files app (JPEG, HEIC, PNG or RAW).
-    func open(file url: URL) async {
-        loadError = nil
-        let scoped = url.startAccessingSecurityScopedResource()
-        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        guard let data = try? Data(contentsOf: url, options: .mappedIfSafe) else {
-            loadError = "파일을 읽지 못했습니다."
-            return
-        }
-        await open(data: data)
-    }
-
     private func open(data: Data) async {
         let loaded = await Task.detached(priority: .userInitiated) { () -> PixelImage? in
             PixelImage.open(data: data, maxSide: previewMax)
