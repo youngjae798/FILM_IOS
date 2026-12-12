@@ -120,7 +120,6 @@ private struct FilmGrid: View {
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             LazyHStack(alignment: .top, spacing: 8) {
-                FilmCard(model: model, entry: nil).frame(width: 112)
                 ForEach(model.visible) { e in FilmCard(model: model, entry: e).frame(width: 112) }
             }
             .padding(.horizontal, 12)
@@ -138,7 +137,7 @@ private struct FilmCard: View {
 
     var body: some View {
         let on = model.selected == entry?.id
-        Button { model.selected = entry?.id } label: {
+        Button { model.selected = on ? nil : entry?.id } label: {
             ZStack(alignment: .bottom) {
                 Color(.secondarySystemBackground)
                 if let thumb { Image(uiImage: thumb).resizable().scaledToFill() }
