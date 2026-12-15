@@ -70,6 +70,40 @@ xcrun devicectl device process launch --device <기기 ID> com.youngjaejung.Film
 - 개발자 모드가 꺼져 있으면 Xcode가 `Device is busy`로 계속 기다립니다(`xcrun devicectl device info details`의 `developerModeStatus`가 `enabled`여야 함).
 - 무료 계정으로 설치한 앱은 7일 뒤 만료됩니다. 다시 설치하면 됩니다.
 
+## .ipa 만들기와 AltServer 설치
+
+`.ipa`는 아카이브한 뒤 export해서 만듭니다. `ExportOptions.plist`는 저장소에 없으니 아무 위치에 아래 내용으로 만듭니다(`teamID`는 본인 Team으로 바꾸세요).
+
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>method</key><string>development</string>
+<key>teamID</key><string>5GD5T34S86</string>
+<key>signingStyle</key><string>automatic</string>
+</dict></plist>
+```
+
+```
+xcodebuild archive -project FilmSim.xcodeproj -scheme FilmSim -configuration Release \
+  -destination 'generic/platform=iOS' -archivePath build/FilmSim.xcarchive -allowProvisioningUpdates
+xcodebuild -exportArchive -archivePath build/FilmSim.xcarchive -exportPath build/export \
+  -exportOptionsPlist ExportOptions.plist -allowProvisioningUpdates
+```
+
+결과는 `build/export/FilmSim.ipa`입니다. Development 인증서로 서명되므로 프로비저닝 프로파일에 등록된 기기에만 설치됩니다. App Store/TestFlight용은 Distribution 인증서가 필요합니다.
+
+AltServer로 아이폰에 넣으려면:
+
+1. Mac에서 AltServer를 켜고, 아이폰을 USB로 연결해 "이 컴퓨터를 신뢰"를 누릅니다. 아이폰 개발자 모드도 켜져 있어야 합니다.
+2. 메뉴 막대의 AltServer 아이콘 > **Sideload .ipa…** > 아이폰 이름을 고르고 `FilmSim.ipa`를 선택합니다.
+3. Apple ID와 비밀번호를 입력하고 Install을 누릅니다(2단계 인증 코드가 오면 입력). 이 입력은 자동화할 수 없습니다.
+4. 처음 실행하면 설정 > 일반 > VPN 및 기기 관리에서 개발자 앱을 **신뢰**합니다.
+
+- AltServer는 `.ipa`를 입력한 Apple ID로 다시 서명합니다. 무료 계정은 7일마다 갱신해야 하고 앱은 3개까지 설치할 수 있습니다.
+- AltServer는 연결됐다고 앱을 자동으로 설치하지 않습니다. 직접 Sideload를 시켜야 합니다. 자동 갱신은 아이폰에 AltStore가 설치되어 있고 앱이 그 목록에 있을 때만 됩니다.
+- Apple ID 입력 없이 설치하려면 위 `devicectl` 방법을 씁니다.
+
 ## 확인 방법 (Mac)
 
 ```
