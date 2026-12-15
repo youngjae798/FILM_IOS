@@ -99,10 +99,22 @@ AltServer로 아이폰에 넣으려면:
 2. 메뉴 막대의 AltServer 아이콘 > **Sideload .ipa…** > 아이폰 이름을 고르고 `FilmSim.ipa`를 선택합니다.
 3. Apple ID와 비밀번호를 입력하고 Install을 누릅니다(2단계 인증 코드가 오면 입력). 이 입력은 자동화할 수 없습니다.
 4. 처음 실행하면 설정 > 일반 > VPN 및 기기 관리에서 개발자 앱을 **신뢰**합니다.
+5. 앱을 열면 사진 접근 팝업이 뜹니다. 허용해야 최근 사진이 자동으로 열립니다. 이미 거부했다면 설정 > FilmSim > 사진에서 바꿉니다.
 
 - AltServer는 `.ipa`를 입력한 Apple ID로 다시 서명합니다. 무료 계정은 7일마다 갱신해야 하고 앱은 3개까지 설치할 수 있습니다.
 - AltServer는 연결됐다고 앱을 자동으로 설치하지 않습니다. 직접 Sideload를 시켜야 합니다. 자동 갱신은 아이폰에 AltStore가 설치되어 있고 앱이 그 목록에 있을 때만 됩니다.
+- 코드를 고칠 때마다 아카이브와 export를 다시 해서 새 `.ipa`를 설치해야 합니다. 예전 `.ipa`를 다시 넣으면 옛 동작 그대로입니다.
+- **Install AltStore…**와 **Enable JIT**는 필요 없습니다. FilmSim은 미리 컴파일된 코드만 쓰므로 JIT가 필요 없고, Sideload만 쓰면 AltStore도 필요 없습니다(대신 7일 뒤 직접 다시 설치).
 - Apple ID 입력 없이 설치하려면 위 `devicectl` 방법을 씁니다.
+
+### Wi-Fi로 설치하기
+
+처음 한 번은 USB가 필요합니다.
+
+1. USB로 연결하고 Finder에서 아이폰 > 일반 탭의 **Wi-Fi가 연결되어 있을 때 이 iPhone 보기**를 체크하고 적용합니다.
+2. 아이폰과 Mac이 같은 Wi-Fi에 있어야 합니다(게스트 네트워크나 AP 격리 공유기는 안 됨). 아이폰 화면은 켜서 잠금을 풀어 둡니다.
+3. USB를 뽑고 `xcrun devicectl device info details --device <기기 이름>`에서 `transportType: localNetwork`, `tunnelState: connected`인지 확인합니다.
+4. AltServer > **Sideload .ipa…** 목록에 아이폰이 뜨면 USB 없이 설치할 수 있습니다.
 
 ## 확인 방법 (Mac)
 
