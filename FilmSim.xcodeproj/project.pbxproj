@@ -195,6 +195,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = FilmSim;
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "필름 효과를 입힌 사진을 사진 보관함에 저장합니다";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "사진 보관함의 가장 최근 사진을 자동으로 불러옵니다";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -224,6 +225,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = FilmSim;
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "필름 효과를 입힌 사진을 사진 보관함에 저장합니다";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "사진 보관함의 가장 최근 사진을 자동으로 불러옵니다";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

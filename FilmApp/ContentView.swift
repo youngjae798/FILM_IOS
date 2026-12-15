@@ -35,6 +35,7 @@ struct ContentView: View {
                     Button { showPhotoPicker = true } label: { Label("사진 열기", systemImage: "plus") }
                 }
             }
+            .task { await model.openLatest() }
             .photosPicker(isPresented: $showPhotoPicker, selection: $pickerItem, matching: .images)
             .onChange(of: pickerItem) { item in
                 Task { await model.open(item) }

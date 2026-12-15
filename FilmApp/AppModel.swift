@@ -76,6 +76,28 @@ final class AppModel: ObservableObject {
         await open(data: data)
     }
 
+    /// Opens the newest photo of the library at launch. Silent when access is denied or the library is empty.
+    func openLatest() async {
+        guard photo == nil else { return }
+        let status = await PHPhotoLibrary.requestAuthorization(for: .readWrite)
+        guard status == .authorized || status == .limited else { return }
+        let options = PHFetchOptions()
+        options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
+        options.fetchLimit = 1
+        guard let asset = PHAsset.fetchAssets(with: .image, options: options).firstObject else { return }
+        let data: Data? = await withCheckedContinuation { cont in
+            let request = PHImageRequestOptions()
+            request.isNetworkAccessAllowed = true
+            request.version = .current
+            request.deliveryMode = .highQualityFormat
+            PHImageManager.default().requestImageDataAndOrientation(for: asset, options: request) { data, _, _, _ in
+                cont.resume(returning: data)
+            }
+        }
+        guard let data, photo == nil else { return }   // the user may have opened a photo meanwhile
+        await open(data: data)
+    }
+
     private func open(data: Data) async {
         let loaded = await Task.detached(priority: .userInitiated) { () -> PixelImage? in
             PixelImage.open(data: data, maxSide: previewMax)
