@@ -10,17 +10,23 @@ APP="build/Build/Products/Release-iphoneos/FilmSim.app"
 
 pause_exit() { echo; echo "$1"; echo "아무 키나 누르면 창이 닫힙니다."; read -k 1; exit "${2:-0}"; }
 
-# 연결된 아이폰 찾기 (State가 connected인 첫 기기)
+# 페어링된 아이폰 찾기 (연결 중인 기기를 먼저, 없으면 페어링된 첫 기기)
 JSON="$(mktemp -t filmdev).json"
 xcrun devicectl list devices --json-output "$JSON" >/dev/null 2>&1
 DEVICE="$(/usr/bin/python3 -I - "$JSON" <<'PY'
 import json, sys
 d = json.load(open(sys.argv[1]))
+best = None
 for x in d.get("result", {}).get("devices", []):
     hw = x.get("hardwareProperties", {})
     cp = x.get("connectionProperties", {})
-    if hw.get("platform") == "iOS" and cp.get("tunnelState") in ("connected", "connecting"):
-        print(x["identifier"]); break
+    if hw.get("platform") != "iOS" or cp.get("pairingState") != "paired":
+        continue
+    if cp.get("tunnelState") == "connected":
+        best = x["identifier"]; break
+    best = best or x["identifier"]
+if best:
+    print(best)
 PY
 )"
 rm -f "$JSON"
