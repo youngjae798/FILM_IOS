@@ -15,6 +15,7 @@ FILM_APP(웹 버전)을 아이폰 앱으로 옮기는 프로젝트입니다. 지
 | `FilmSim.xcodeproj` | Xcode 앱 프로젝트(`FilmApp/` 소스 + `FilmCore` 로컬 패키지 연결, 손으로 작성) |
 | `FilmApp/` | SwiftUI 앱 소스 (`FilmApp`, `ContentView`, `AppModel`, `PixelImage`). 아래 "앱 실행" 참고 |
 | `Tests/FilmCoreTests` | 웹 페이지의 계산 결과(`golden.json`, 필름 12종, 100%)와 Swift 결과를 비교하는 시험 |
+| `재설치.command` | 더블 클릭하면 Release 빌드 → 연결된 아이폰에 설치 → 실행(AltStore 불필요, 수동 실행) |
 | `tools/export-data.js` | `FILM_APP/films.js`, `lr.js` → JSON (`node tools/export-data.js`) |
 | `tools/make-golden.js` | `FILM_APP/app.js`의 `paint()`를 node에서 돌려 비교 기준 `golden.json`을 만듭니다 |
 
@@ -69,6 +70,7 @@ xcrun devicectl device process launch --device <기기 ID> com.youngjaejung.Film
 - 터미널에서 `-configuration Debug`로 빌드하면 스킴의 Release 설정이 무시되어 Lightroom 적용이 매우 느립니다. 설치용은 Release로 빌드합니다.
 - 개발자 모드가 꺼져 있으면 Xcode가 `Device is busy`로 계속 기다립니다(`xcrun devicectl device info details`의 `developerModeStatus`가 `enabled`여야 함).
 - 무료 계정으로 설치한 앱은 7일 뒤 만료됩니다. 다시 설치하면 됩니다.
+- **재설치 스크립트**: Finder에서 `재설치.command`를 더블 클릭하면 Release 빌드 → 연결된 아이폰에 설치 → 실행까지 합니다(AltStore 불필요, 자동 반복 없이 수동 실행). 처음 한 번 "확인되지 않은 개발자" 경고가 뜨면 우클릭 > 열기로 엽니다. 아이폰은 USB(또는 Wi-Fi 연결)로 연결하고 잠금을 풀어 둡니다.
 
 ## .ipa 만들기와 AltServer 설치
 
@@ -105,7 +107,7 @@ AltServer로 아이폰에 넣으려면:
 - AltServer는 연결됐다고 앱을 자동으로 설치하지 않습니다. 직접 Sideload를 시켜야 합니다. 자동 갱신은 아이폰에 AltStore가 설치되어 있고 앱이 그 목록에 있을 때만 됩니다.
 - 코드를 고칠 때마다 아카이브와 export를 다시 해서 새 `.ipa`를 설치해야 합니다. 예전 `.ipa`를 다시 넣으면 옛 동작 그대로입니다.
 - **Install AltStore…**와 **Enable JIT**는 필요 없습니다. FilmSim은 미리 컴파일된 코드만 쓰므로 JIT가 필요 없고, Sideload만 쓰면 AltStore도 필요 없습니다(대신 7일 뒤 직접 다시 설치).
-- Apple ID 입력 없이 설치하려면 위 `devicectl` 방법을 씁니다.
+- Apple ID 입력 없이 설치하려면 위 `devicectl` 방법을 쓰거나, 같은 일을 하는 `재설치.command`(더블 클릭)를 씁니다.
 
 ### Wi-Fi로 설치하기
 
